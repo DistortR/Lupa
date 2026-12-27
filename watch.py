@@ -241,7 +241,7 @@ def changes(*roots, wanted=codex_log):
             while True:
                 active = yield paths
                 paths = set()
-                timeout = min(0.7 if active else 60, max(0, rescan - time.monotonic()))
+                timeout = min(1.5 if active else 60, max(0, rescan - time.monotonic()))
                 ready, _, _ = select.select([fd], [], [], timeout)
                 if time.monotonic() >= rescan:
                     break

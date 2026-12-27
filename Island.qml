@@ -4,6 +4,8 @@ import QtQuick.Layouts
 Rectangle {
     id: pill
     required property bool demo
+    // Power saver: only the clock and card changes redraw a working card.
+    required property bool still
     required property var card
     required property int position
     required property int sessions
@@ -168,6 +170,7 @@ Rectangle {
     Spark {
         accent: pill.accent
         claude: pill.claude
+        still: pill.still
         id: spark
         x: 13 + 6*pill.reveal
         y: 9 + 4*pill.reveal
@@ -193,15 +196,10 @@ Rectangle {
             Layout.preferredWidth: 17; Layout.preferredHeight: 17
             property color ink: pill.accent
             onInkChanged: requestPaint()
-            property real amount: pill.status === "done" ? 1 : pill.measured ? pill.progress : 0.26
+            property real amount: pill.status === "done" ? 1 : pill.progress
             Behavior on amount { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
             onAmountChanged: requestPaint()
-            visible: pill.measured || pill.status === "active" || pill.status === "done"
-            RotationAnimation on rotation {
-                running: pill.visible && !pill.measured && !pill.expanded && pill.status === "active"
-                from: 0; to: 360; duration: 1600; loops: Animation.Infinite
-                onStopped: ring.rotation = 0
-            }
+            visible: pill.measured || pill.status === "done"
             onPaint: {
                 const c = getContext("2d")
                 c.reset()
@@ -295,10 +293,10 @@ Rectangle {
                     GradientStop { position: 0; color: pill.secondary }
                     GradientStop { position: 1; color: pill.accent }
                 }
-                width: parent.width * (pill.measured ? pill.progress : 0.24)
+                width: parent.width * (pill.measured ? pill.progress : pill.still ? 1 : 0.24)
                 Behavior on width { NumberAnimation { duration: 410; easing.type: Easing.OutCubic } }
                 NumberAnimation on x {
-                    running: pill.visible && pill.expanded && !pill.measured && pill.status === "active"
+                    running: pill.visible && pill.expanded && !pill.still && !pill.measured && pill.status === "active"
                     from: -100; to: 420; duration: 1700; loops: Animation.Infinite
                     onStopped: meter.x = 0
                 }

@@ -129,13 +129,23 @@ Avoid typing in that pane while submitting. Copy mode, synchronized panes and un
 
 The local reader follows Codex session files and Claude Code transcripts, both JSONL.
 Progress measures completed steps from visible milestone updates or a structured plan.
-Without a total, the spinner and elapsed time replace the percentage.
+Without a total, the compact card shows only the elapsed time.
 The activity list uses completed operations and reported milestones. File counts only include explicit file-change events.
 Turn completion means the agent finished responding. It does not certify a successful build.
 Inactive turns expire after five minutes of silence, questions after two hours.
 Finished turns remain available for 15 seconds. Hover to keep a result open until the pointer leaves.
 The compact layer shrinks to 42 pixels tall. The working spinner uses the Codex asset provided by Omarchy. It turns once every nine seconds and tilts on new activity. The Claude icon pulls in its rays and splats back out instead.
 Lupa listens for changes with Linux inotify, reconciles the session tree once per minute, and falls back to polling when watches are unavailable.
+
+### Power saver
+
+On battery, the agent icon and the bar in the open panel stay still. A working card then redraws about once a second, with its clock. Full motion returns when you plug in. To switch by hand until the next plug or unplug, run `qs ipc -p . call lupa toggleSaver` from the installed folder.
+
+On Omarchy, this row in `~/.config/omarchy/extensions/omarchy-menu.jsonc` adds the switch under Trigger > Toggle. Replace both paths with your Lupa folder.
+
+```jsonc
+"trigger.toggle.lupa-saver": {"icon":"󰌪","label":"Lupa Power Saver","when":"systemctl --user is-active -q lupa","checked":"[[ $(qs ipc -p ~/Lupa call lupa saving) == true ]]","action":"qs ipc -p ~/Lupa call lupa toggleSaver"}
+```
 
 Commentary, project names and brief completion text can be visible to anyone viewing the screen.
 Redaction is best effort. Pause Lupa before sharing sensitive work.

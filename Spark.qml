@@ -7,8 +7,9 @@ Item {
     required property int operations
     required property color accent
     required property bool claude
-    readonly property bool working: visible && status === "active"
-    onOperationsChanged: if (working && operations > 0 && !tilt.running) tilt.start()
+    required property bool still
+    readonly property bool moving: visible && status === "active" && !still
+    onOperationsChanged: if (moving && operations > 0 && !tilt.running) tilt.start()
 
     // Claude's mark keeps its own color. The Codex mask is tinted once so the renderer only transforms a texture.
     FileView {
@@ -37,13 +38,6 @@ Item {
             id: tilt
             NumberAnimation { target: motion; property: "rotation"; to: -12; duration: 155; easing.type: Easing.OutCubic }
             NumberAnimation { target: motion; property: "rotation"; to: 0; duration: 395; easing.type: Easing.OutBack }
-        }
-        SequentialAnimation on scale {
-            running: spark.working
-            loops: Animation.Infinite
-            NumberAnimation { from: 1; to: 0.89; duration: 1200; easing.type: Easing.InOutSine }
-            NumberAnimation { from: 0.89; to: 1; duration: 1200; easing.type: Easing.InOutSine }
-            PauseAnimation { duration: 2100 }
         }
         // Claude's rays pull into a blob, then splat outward unevenly and settle into the logo.
         Canvas {
@@ -114,13 +108,13 @@ Item {
                 c.fill()
             }
             SequentialAnimation {
-                running: spark.working && burst.visible
+                running: spark.moving && burst.visible
                 loops: Animation.Infinite
                 onStopped: burst.phase = 1
                 PauseAnimation { duration: 1100 }
                 ScriptAction { script: burst.round++ }
                 NumberAnimation { target: burst; property: "phase"; from: 0; to: 1; duration: 1300 }
-                PauseAnimation { duration: 900 }
+                PauseAnimation { duration: 6600 }
             }
         }
         Image {
@@ -138,13 +132,13 @@ Item {
                 color: spark.claude ? "#d97757" : spark.accent
             }
             SequentialAnimation on rotation {
-                running: spark.working
+                running: spark.moving && !spark.claude
                 loops: Animation.Infinite
+                onStopped: logo.rotation = 0
                 PauseAnimation { duration: 700 }
                 NumberAnimation { from: 0; to: 360; duration: 1700; easing.type: Easing.InOutCubic }
                 PauseAnimation { duration: 6600 }
             }
-            onVisibleChanged: if (!visible) rotation = 0
         }
     }
     Text {
