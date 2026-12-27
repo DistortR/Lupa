@@ -139,7 +139,7 @@ Lupa listens for changes with Linux inotify, reconciles the session tree once pe
 
 ### Power saver
 
-On battery, the agent icon and the bar in the open panel stay still. A working card then redraws about once a second, with its clock. Full motion returns when you plug in. To switch by hand until the next plug or unplug, run `qs ipc -p . call lupa toggleSaver` from the installed folder.
+On battery, the agent icon and the progress bar in the open panel stay still. A working card then redraws about once a second, with its clock. Full motion returns when you plug in. To switch by hand until the next plug or unplug, run `qs ipc -p . call lupa toggleSaver` from the installed folder.
 
 On Omarchy, this row in `~/.config/omarchy/extensions/omarchy-menu.jsonc` adds the switch under Trigger > Toggle. Replace both paths with your Lupa folder.
 
@@ -150,7 +150,7 @@ On Omarchy, this row in `~/.config/omarchy/extensions/omarchy-menu.jsonc` adds t
 Commentary, project names and brief completion text can be visible to anyone viewing the screen.
 Redaction is best effort. Pause Lupa before sharing sensitive work.
 
-The activity bars show local operations in seven consecutive five-second windows, newest on the right. Four or more operations fill a bar. Blue means active in Codex, warm white and terracotta mean active in Claude Code, amber means input needed, pink means interrupted and mint means complete.
+The activity bars in the open panel show local operations in seven consecutive five-second windows, newest on the right. Four or more operations fill a bar. Blue means active in Codex, warm white and terracotta mean active in Claude Code, amber means input needed, pink means interrupted and mint means complete.
 
 ## Custom alerts
 

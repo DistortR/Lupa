@@ -163,7 +163,6 @@ Rectangle {
                 height: hits ? Math.min(18, 3 + hits*4) : 3
                 color: index < 3 ? pill.secondary : pill.accent
                 opacity: hits ? 1 : 0.4
-                Behavior on height { NumberAnimation { duration: 290; easing.type: Easing.OutCubic } }
             }
         }
     }
@@ -189,7 +188,6 @@ Rectangle {
             text: pill.card?.title ?? ""
             color: pill.status === "done" ? pill.accent : "#f4f4f4"
         }
-        Pulse { visible: pill.status === "active" && pill.sessions === 1 }
         Mono { visible: pill.sessions > 1; text: (pill.position+1) + "/" + pill.sessions }
         Canvas {
             id: ring
