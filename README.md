@@ -137,6 +137,11 @@ Finished turns remain available for 15 seconds. Hover to keep a result open unti
 The compact layer shrinks to 42 pixels tall. The working spinner uses the Codex asset provided by Omarchy. It turns once every nine seconds and tilts on new activity. The Claude icon pulls in its rays and splats back out instead.
 Lupa listens for changes with Linux inotify, reconciles the session tree once per minute, and falls back to polling when watches are unavailable.
 
+Commentary, project names and brief completion text can be visible to anyone viewing the screen.
+Redaction is best effort. Pause Lupa before sharing sensitive work.
+
+The activity bars in the open panel show local operations in seven consecutive five-second windows, newest on the right. Four or more operations fill a bar. Blue means active in Codex, warm white and terracotta mean active in Claude Code, amber means input needed, pink means interrupted and mint means complete.
+
 ### Power saver
 
 On battery, the agent icon and the progress bar in the open panel stay still. A working card then redraws about once a second, with its clock. Full motion returns when you plug in. To switch by hand until the next plug or unplug, run `qs ipc -p . call lupa toggleSaver` from the installed folder.
@@ -146,11 +151,6 @@ On Omarchy, this row in `~/.config/omarchy/extensions/omarchy-menu.jsonc` adds t
 ```jsonc
 "trigger.toggle.lupa-saver": {"icon":"󰌪","label":"Lupa Power Saver","when":"systemctl --user is-active -q lupa","checked":"[[ $(qs ipc -p ~/Lupa call lupa saving) == true ]]","action":"qs ipc -p ~/Lupa call lupa toggleSaver"}
 ```
-
-Commentary, project names and brief completion text can be visible to anyone viewing the screen.
-Redaction is best effort. Pause Lupa before sharing sensitive work.
-
-The activity bars in the open panel show local operations in seven consecutive five-second windows, newest on the right. Four or more operations fill a bar. Blue means active in Codex, warm white and terracotta mean active in Claude Code, amber means input needed, pink means interrupted and mint means complete.
 
 ## Custom alerts
 
