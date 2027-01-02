@@ -4,7 +4,7 @@ A compact Codex and Claude Code status panel for Hyprland. It follows the focuse
 
 <p align="center">
   <img src="docs/sessions.gif" width="520" alt="Lupa expands from a compact pill, switches between two local Codex chats and folds back up.">
-  <img src="docs/claude-sessions.gif" width="520" alt="The same panel in warm white and terracotta switches between two Claude Code chats while the Claude icon pulls in its rays and splats back out.">
+  <img src="docs/claude-sessions.gif" width="520" alt="The same panel in warm white and terracotta switches between two Claude Code chats.">
 </p>
 
 The previews use Lupa’s built-in demo sessions on a dark background. Run `qs ipc -p . call lupa demo` from the installed folder to try it on your desktop, or `demoClaude` for the Claude Code cards.
@@ -58,6 +58,7 @@ The installer enables login startup and starts Lupa immediately. The five-scene 
 | `~/.codex/config.toml` | Adds the completion hook only when the top-level `notify` setting is absent. Existing notification commands stay in place. |
 | `~/.claude/CLAUDE.md` | Requests the same step counts from Claude Code. Skipped when it is the same file as `AGENTS.md`. |
 | `~/.claude/settings.json` | Adds one `Stop` hook for completion alerts. Your other settings and hooks stay in place. |
+| `~/.config/omarchy/extensions/omarchy-menu.jsonc` | Removes the **Lupa Power Saver** row if an older version's README had you add it. Nothing is added. |
 
 The Claude Code files are only touched when `~/.claude` exists. Lupa respects `XDG_CONFIG_HOME`, `CODEX_HOME` and `CLAUDE_CONFIG_DIR`. Use the same values for installation and removal. Existing files edited by the installer get a one-time `.before-lupa` backup. The installer refuses to overwrite an unfamiliar service unit.
 
@@ -134,23 +135,13 @@ The activity list uses completed operations and reported milestones. File counts
 Turn completion means the agent finished responding. It does not certify a successful build.
 Inactive turns expire after five minutes of silence, questions after two hours.
 Finished turns remain available for 15 seconds. Hover to keep a result open until the pointer leaves.
-The compact layer shrinks to 42 pixels tall. The working spinner uses the Codex asset provided by Omarchy. It turns once every nine seconds and tilts on new activity. The Claude icon pulls in its rays and splats back out instead.
+The compact layer shrinks to 42 pixels tall. The Codex and Claude icons come from Omarchy. They stay still to save power, so a working card mostly redraws once a second, with its clock.
 Lupa listens for changes with Linux inotify, reconciles the session tree once per minute, and falls back to polling when watches are unavailable.
 
 Commentary, project names and brief completion text can be visible to anyone viewing the screen.
 Redaction is best effort. Pause Lupa before sharing sensitive work.
 
 The activity bars in the open panel show local operations in seven consecutive five-second windows, newest on the right. Four or more operations fill a bar. Blue means active in Codex, warm white and terracotta mean active in Claude Code, amber means input needed, pink means interrupted and mint means complete.
-
-### Power saver
-
-On battery, the agent icon and the progress bar in the open panel stay still. A working card then redraws about once a second, with its clock. Full motion returns when you plug in. To switch by hand until the next plug or unplug, run `qs ipc -p . call lupa toggleSaver` from the installed folder.
-
-On Omarchy, this row in `~/.config/omarchy/extensions/omarchy-menu.jsonc` adds the switch under Trigger > Toggle. Replace both paths with your Lupa folder.
-
-```jsonc
-"trigger.toggle.lupa-saver": {"icon":"󰌪","label":"Lupa Power Saver","when":"systemctl --user is-active -q lupa","checked":"[[ $(qs ipc -p ~/Lupa call lupa saving) == true ]]","action":"qs ipc -p ~/Lupa call lupa toggleSaver"}
-```
 
 ## Custom alerts
 

@@ -64,12 +64,22 @@ def exercise(home, omarchy):
         instructions.symlink_to(agents)
     else:
         instructions.write_text("My Claude preferences")
+    menu = config / "omarchy/extensions/omarchy-menu.jsonc"
+    menu.parent.mkdir(parents=True)
+    saver = '  "trigger.toggle.lupa-saver": {"label":"Lupa Power Saver","checked":"[[ $(qs ipc -p ~/Lupa call lupa saving) == true ]]"}'
+    rows = ['  // Mine', '  "a": {"label":"A"}', '  "b": {"label":"B"}']
+    clean_menu = "{\n" + rows[0] + "\n" + ",\n".join(rows[1:]) + "\n}\n"
+    # The row sits last in one layout and between two others in the next.
+    old_menu = "{\n" + rows[0] + "\n" + ",\n".join([*rows[1:], saver] if omarchy else [rows[1], saver, rows[2]]) + "\n}\n"
+    menu.write_text(old_menu)
     original = {p: p.read_text() for p in (layer, agents, settings, main, claude_settings, instructions)}
     backups = set(home.rglob("*.before-lupa"))
     run("--check")
+    assert menu.read_text() == old_menu
     assert not unit.exists() and backups == set(home.rglob("*.before-lupa"))
     assert all(p.read_text() == text for p, text in original.items())
     run()
+    assert menu.read_text() == clean_menu and menu.with_name(menu.name + ".before-lupa").read_text() == old_menu
     installed = {p: p.read_text() for p in (*original, unit)}
     assert installed[layer].count("-- Lupa") == installed[agents].count("<!-- Lupa -->") == 1
     assert layer.with_name(layer.name + ".before-lupa").read_text() == original[layer]
@@ -85,7 +95,9 @@ def exercise(home, omarchy):
         assert f'Environment="CODEX_HOME={codex}"' in installed[unit]
     run()
     assert all(p.read_text() == text for p, text in installed.items())
+    menu.write_text("{\n" + saver + ",\n" + rows[1] + "\n}\n")
     run("--uninstall")
+    assert menu.read_text() == "{\n" + rows[1] + "\n}\n"
     assert all(p.read_text() == text for p, text in original.items()) and not unit.exists()
 
 

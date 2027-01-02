@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
-import Quickshell.Services.UPower
 import Quickshell.Wayland
 
 ShellRoot {
@@ -15,12 +14,6 @@ ShellRoot {
     property var dismissed: []
     property var notice: null
     property bool composing: false
-    // Follows the charger. A manual switch lasts until the next plug or unplug.
-    property bool saver: UPower.onBattery
-    Connections {
-        target: UPower
-        function onOnBatteryChanged() { app.saver = UPower.onBattery }
-    }
 
     function mergeNotice(reply, rows) {
         const row = rows.find(c => c.id === reply.id && c.start <= reply.receivedAt
@@ -138,8 +131,6 @@ ShellRoot {
         function demoClaude(): void { app.play(true) }
         function preview(): void { cycle.stop(); app.claudeDemo = false; app.scene = 2 }
         function live(): void { cycle.stop(); app.scene = -1 }
-        function toggleSaver(): void { app.saver = !app.saver }
-        function saving(): bool { return app.saver }
     }
     Timer {
         id: cycle
@@ -214,7 +205,6 @@ ShellRoot {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: win.visible
                 demo: app.scene >= 0
-                still: app.saver
                 card: app.current
                 position: app.index
                 sessions: app.cards.length

@@ -2,6 +2,7 @@
 """Install or remove only Lupa's own unit and marked config blocks."""
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -84,6 +85,12 @@ def hooked(text, add):
     return json.dumps(data, indent=2, ensure_ascii=False) + ("\n" if text.endswith("\n") or not text else "")
 
 
+def without_saver(text):
+    """Omarchy's menu without the Power Saver row that older Lupa versions documented."""
+    return re.sub(r'(,?)[ \t]*\n[ \t]*"trigger\.toggle\.lupa-saver"\s*:\s*\{[^{}]*\}[ \t]*(,?)',
+                  lambda m: "," if m[1] and m[2] else "", text)
+
+
 def run(*args):
     subprocess.run(args, check=True)
 
@@ -100,6 +107,9 @@ old_config = notify_config.read_text() if notify_config.exists() else ""
 hook = home / ".local/bin/codex-notify"
 backup = hook.with_name("codex-notify.before-lupa")
 target = root / "codex-notify"
+menu = home / ".config/omarchy/extensions/omarchy-menu.jsonc"  # Omarchy ignores XDG_CONFIG_HOME here.
+old_menu = menu.read_text() if menu.exists() else ""
+new_menu = without_saver(old_menu)
 if not remove:
     for name in ("shell.qml", "Island.qml", "Composer.qml", "Spark.qml", "watch.py", "plan_menu.py", "control.py", "codex-notify",
                  "claude_feed.py", "claude_control.py", "claude-notify", "claude-done.wav"):
@@ -125,6 +135,8 @@ if not remove:
     else:
         print("Keeping the current Codex notify setting.")
     print(f"Adding the Lupa Stop hook to {claude_settings}" if claude.is_dir() else "Claude Code not found, skipping its hook.")
+    if new_menu != old_menu:
+        print(f"Removing the old Lupa Power Saver row from {menu}")
     if sys.argv[1:] == ["check"]:
         print("Preflight passed. No changes made.")
         sys.exit(0)
@@ -168,6 +180,11 @@ if claude.is_dir() and (claude_settings.exists() or not remove):
         if not remove and old and not file_backup.exists():
             shutil.copy2(claude_settings, file_backup)
         claude_settings.write_text(new)
+if new_menu != old_menu:
+    file_backup = menu.with_name(menu.name + ".before-lupa")
+    if not file_backup.exists():
+        shutil.copy2(menu, file_backup)
+    menu.write_text(new_menu)
 # Only replace the known custom hook. Leave independently edited versions alone.
 if remove and hook.is_symlink() and hook.readlink() == target and backup.is_file():
     restore = hook.with_suffix(".restore-lupa")

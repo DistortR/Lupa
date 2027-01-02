@@ -4,8 +4,6 @@ import QtQuick.Layouts
 Rectangle {
     id: pill
     required property bool demo
-    // Power saver: only the clock and card changes redraw a working card.
-    required property bool still
     required property var card
     required property int position
     required property int sessions
@@ -169,13 +167,11 @@ Rectangle {
     Spark {
         accent: pill.accent
         claude: pill.claude
-        still: pill.still
         id: spark
         x: 13 + 6*pill.reveal
         y: 9 + 4*pill.reveal
         width: 24; height: 24
         status: pill.status
-        operations: pill.card?.ops ?? 0
     }
     RowLayout {
         x: 46; y: 0; height: 42; width: parent.width - 62
@@ -284,20 +280,14 @@ Rectangle {
             visible: !pill.planMenu
             y: pill.meterY; anchors.right: parent.right; width: parent.width * pill.reveal; height: 4; radius: 2; color: "#41ffffff"; clip: true
             Rectangle {
-                id: meter
                 height: 4; radius: 2
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: pill.secondary }
                     GradientStop { position: 1; color: pill.accent }
                 }
-                width: parent.width * (pill.measured ? pill.progress : pill.still ? 1 : 0.24)
+                width: parent.width * (pill.measured ? pill.progress : 1)
                 Behavior on width { NumberAnimation { duration: 410; easing.type: Easing.OutCubic } }
-                NumberAnimation on x {
-                    running: pill.visible && pill.expanded && !pill.still && !pill.measured && pill.status === "active"
-                    from: -100; to: 420; duration: 1700; loops: Animation.Infinite
-                    onStopped: meter.x = 0
-                }
                 visible: pill.measured || pill.status === "active"
             }
             Repeater {
